@@ -53,7 +53,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 </style>
 <header class="hd"><div class="w">
   <a class="brand" href="#" aria-label="JUMIAR Meble – na każdy wymiar"><img class="ic" src="img/logo-ikona.svg" alt="" width="321" height="225"><img class="nm" src="img/logo-napis.svg" alt="JUMIAR Meble – na każdy wymiar" width="589" height="95"></a>
-  <nav aria-label="Menu"><a href="#g-n">Narożniki</a><a href="#g-l">Łóżka</a><a href="#g-k">Łóżka kontynentalne</a><a href="#oferta">Kanapy, sofy, materace</a><a href="#gielda">Giełda</a></nav>
+  <nav aria-label="Menu" id="nav"><a href="#oferta">Kanapy, sofy, materace</a><a href="#gielda">Giełda</a></nav>
   <a class="pill dark" href="tel:+48605300334">605 300 334</a>
 </div></header>
 
@@ -97,22 +97,17 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 .center{text-align:center;max-width:760px;margin:0 auto clamp(32px,4vw,48px)}
 .center h2{font-size:clamp(36px,5vw,58px)}
 .center p{font-size:clamp(18px,1.8vw,21px);color:var(--soft);margin:14px 0 0;line-height:1.4}
-.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.cat{position:relative;display:block;border-radius:22px;overflow:hidden;aspect-ratio:3/4}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.cat{position:relative;display:block;border-radius:22px;overflow:hidden;aspect-ratio:4/5;max-height:520px}
 .cat img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .cat:hover img{transform:scale(1.05)}
 .cat b{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;font-size:16px;font-weight:600}
 .cat b::after{content:"›";font-size:22px;line-height:1;color:var(--soft)}
-@media(max-width:820px){.cats{grid-template-columns:1fr 1fr;gap:10px}.cat b{font-size:14px;padding:10px 12px}}
+@media(max-width:820px){.cats{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}.cat b{font-size:14px;padding:10px 12px}}
 </style>
 <section class="sec"><div class="w">
   <div class="center"><h2>Wybierz, czego szukasz.</h2><p>Każdy mebel robię na zamówienie – w wymiarze i kolorze, jaki pasuje do Twojego wnętrza.</p></div>
-  <div class="cats">
-    <a class="cat" href="#g-n"><img src="img/naroznik-dwukolorowy.jpg" alt="" loading="lazy"><b class="glass">Narożniki</b></a>
-    <a class="cat" href="#g-l"><img src="img/lozko-brazowe.jpg" alt="" loading="lazy"><b class="glass">Łóżka</b></a>
-    <a class="cat" href="#g-k"><img src="img/lozko-krysztalki.jpg" alt="" loading="lazy"><b class="glass">Łóżka kontynentalne</b></a>
-    <a class="cat" href="#oferta"><img src="img/wezglowie-pikowane.jpg" alt="" loading="lazy"><b class="glass">Materace</b></a>
-  </div>
+  <div class="cats" id="cats"></div>
 </div></section>
 
 <style>
@@ -208,7 +203,7 @@ dialog p{color:#fff;text-align:center;margin:14px 0}
 <footer><div class="w">
   <div><img class="lg" src="img/logo-napis.svg" alt="JUMIAR Meble" width="589" height="95"><p>Meble tapicerowane na wymiar<br>z dowozem w całej Polsce.</p></div>
   <div><h3>Kontakt</h3><p><a class="big" href="tel:+48605300334">605 300 334</a><br>Artur Cieplik<br><a href="https://www.facebook.com/jumiar.meble">Facebook: JUMIAR Meble</a></p></div>
-  <div><h3>Oferta</h3><p><a href="#g-n">Narożniki</a><br><a href="#g-l">Łóżka</a><br><a href="#g-k">Łóżka kontynentalne</a><br><a href="#oferta">Kanapy, sofy, materace, uszaki</a></p></div>
+  <div><h3>Oferta</h3><p><a href="#galeria">Realizacje</a><br><a href="#oferta">Kanapy, sofy, materace, uszaki</a></p></div>
   <div><h3>Dane firmy</h3><p>JUMIAR Artur Cieplik<br>os. Osiedle Zalesie 5B lok. 2<br>63-507 Kobyla Góra<br>NIP: 5140357880 · REGON: 521799416</p></div>
 </div></footer>
 <div class="callbar glass"><a class="pill dark" href="tel:+48605300334">Zadzwoń: 605 300 334</a></div>
@@ -220,42 +215,20 @@ dialog p{color:#fff;text-align:center;margin:14px 0}
 
 <script>
 {
-const P=[
- ['n','naroznik-czarny-rozlozony','Narożnik z funkcją spania, czarny'],
- ['n','naroznik-bezowy-gory','Narożnik z regulowanymi zagłówkami, beżowy'],
- ['n','naroznik-zielony','Narożnik pikowany, butelkowa zieleń'],
- ['n','naroznik-szary-schowek','Narożnik z pojemnikiem pod leżanką'],
- ['n','naroznik-dwukolorowy-front','Narożnik dwukolorowy, szary z grafitem'],
- ['n','naroznik-granatowy','Narożnik z leżanką, granatowy'],
- ['n','naroznik-brazowy','Narożnik pikowany, kawa z mlekiem'],
- ['n','naroznik-czarny','Narożnik z leżanką, czarny'],
- ['n','naroznik-szary-stolik','Narożnik z zagłówkami, szary'],
- ['n','naroznik-u-jasny','Narożnik w kształcie U, jasnoszary'],
- ['n','naroznik-grafitowy','Narożnik z zagłówkami, grafitowy'],
- ['n','naroznik-jasnoszary','Narożnik z leżanką, jasnoszary'],
- ['l','lozko-brazowe','Łóżko z wezgłowiem w promienie, mokka'],
- ['l','lozko-szare-promienie','Łóżko z wezgłowiem w promienie, szare'],
- ['l','lozko-kremowe','Łóżko z pionowymi przeszyciami, kremowe'],
- ['l','lozko-jodelka','Łóżko z wezgłowiem w jodełkę'],
- ['l','lozko-bezowe','Łóżko z wysokim wezgłowiem, beżowe'],
- ['l','lozko-szare-skrzynia','Łóżko z pojemnikiem na pościel'],
- ['l','lozko-kremowe-skrzynia','Łóżko z pojemnikiem, kremowe'],
- ['l','lozko-brazowe-skrzynia','Łóżko z pojemnikiem, mokka'],
- ['l','lozko-pikowane','Łóżko z wezgłowiem pikowanym'],
- ['l','lozko-szare-pasy','Łóżko z pionowymi pasami, szare'],
- ['l','lozko-jasnoszare','Łóżko z kwadratowym wezgłowiem'],
- ['l','lozko-bezowe-bok','Łóżko na metalowych nóżkach, beżowe'],
- ['k','lozko-krysztalki','Łóżko kontynentalne z kryształkami'],
- ['k','lozko-grafitowe','Łóżko kontynentalne, grafitowe']
-];
-const CAT=[['n','Narożniki'],['l','Łóżka'],['k','Łóżka kontynentalne']];
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>'g-'+String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const src=p=>String(p).replace(/^\/+/,'');
 const d=document.getElementById('dlg'),di=document.getElementById('dimg'),dc=document.getElementById('dcap'),rows=document.getElementById('rows');
-let shown=[],cur=0;
-rows.innerHTML=CAT.map(([k,t])=>{const it=P.filter(p=>p[0]===k);return `<div class="row" id="g-${k}"><div class="rh"><h3>${t}<small>${it.length} zdjęć</small></h3></div><div class="track${it.length%3===2&&it.length<3?' two':''}">${it.map((p,i)=>`<button type="button" data-k="${k}" data-i="${i}" aria-label="Powiększ: ${esc(p[2])}"><img src="img/${p[1]}.jpg" alt="${esc(p[2])}" loading="lazy"></button>`).join('')}</div></div>`}).join('');
-function open(i){cur=(i+shown.length)%shown.length;const p=shown[cur];di.src=`img/${p[1]}.jpg`;di.alt=p[2];dc.textContent=p[2];if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
+let K=[],shown=[],curName='',cur=0;
+fetch('dane/galeria.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  K=(j.kategorie||[]).filter(k=>k&&k.nazwa&&(k.zdjecia||[]).length);
+  rows.innerHTML=K.map((k,ki)=>`<div class="row" id="${slug(k.nazwa)}"><div class="rh"><h3>${esc(k.nazwa)}<small>${k.opis?esc(k.opis)+' · ':''}${k.zdjecia.length} zdjęć</small></h3></div><div class="track${k.zdjecia.length===2?' two':''}">${k.zdjecia.map((z,i)=>`<button type="button" data-k="${ki}" data-i="${i}" aria-label="Powiększ zdjęcie: ${esc(k.nazwa)}"><img src="${esc(src(z))}" alt="${esc(k.nazwa)}" loading="lazy"></button>`).join('')}</div></div>`).join('');
+  document.getElementById('cats').innerHTML=K.map(k=>`<a class="cat" href="#${slug(k.nazwa)}"><img src="${esc(src(k.okladka||k.zdjecia[0]))}" alt="" loading="lazy"><b class="glass">${esc(k.nazwa)}</b></a>`).join('');
+  document.getElementById('nav').insertAdjacentHTML('afterbegin',K.map(k=>`<a href="#${slug(k.nazwa)}">${esc(k.nazwa)}</a>`).join(''));
+}).catch(()=>{rows.innerHTML='<p style="text-align:center;color:var(--soft)">Zdjęcia chwilowo niedostępne.</p>'});
+function open(i){cur=(i+shown.length)%shown.length;di.src=src(shown[cur]);di.alt=curName;dc.textContent=curName;if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
 rows.addEventListener('click',e=>{
-  const b=e.target.closest('.track button');if(b){shown=P.filter(p=>p[0]===b.dataset.k);open(+b.dataset.i)}
+  const b=e.target.closest('.track button');if(b){const k=K[+b.dataset.k];shown=k.zdjecia;curName=k.nazwa;open(+b.dataset.i)}
 });
 document.getElementById('prev').onclick=()=>open(cur-1);
 document.getElementById('next').onclick=()=>open(cur+1);

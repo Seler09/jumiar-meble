@@ -1,0 +1,51 @@
+{
+  "kategorie": [
+    {
+      "nazwa": "Narożniki",
+      "opis": "",
+      "okladka": "img/naroznik-dwukolorowy.jpg",
+      "zdjecia": [
+        "img/naroznik-czarny-rozlozony.jpg",
+        "img/naroznik-bezowy-gory.jpg",
+        "img/naroznik-zielony.jpg",
+        "img/naroznik-szary-schowek.jpg",
+        "img/naroznik-dwukolorowy-front.jpg",
+        "img/naroznik-granatowy.jpg",
+        "img/naroznik-brazowy.jpg",
+        "img/naroznik-czarny.jpg",
+        "img/naroznik-szary-stolik.jpg",
+        "img/naroznik-u-jasny.jpg",
+        "img/naroznik-grafitowy.jpg",
+        "img/naroznik-jasnoszary.jpg"
+      ]
+    },
+    {
+      "nazwa": "Łóżka",
+      "opis": "",
+      "okladka": "",
+      "zdjecia": [
+        "img/lozko-brazowe.jpg",
+        "img/lozko-szare-promienie.jpg",
+        "img/lozko-kremowe.jpg",
+        "img/lozko-jodelka.jpg",
+        "img/lozko-bezowe.jpg",
+        "img/lozko-szare-skrzynia.jpg",
+        "img/lozko-kremowe-skrzynia.jpg",
+        "img/lozko-brazowe-skrzynia.jpg",
+        "img/lozko-pikowane.jpg",
+        "img/lozko-szare-pasy.jpg",
+        "img/lozko-jasnoszare.jpg",
+        "img/lozko-bezowe-bok.jpg"
+      ]
+    },
+    {
+      "nazwa": "Łóżka kontynentalne",
+      "opis": "",
+      "okladka": "",
+      "zdjecia": [
+        "img/lozko-krysztalki.jpg",
+        "img/lozko-grafitowe.jpg"
+      ]
+    }
+  ]
+}
