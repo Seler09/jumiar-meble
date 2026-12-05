@@ -120,16 +120,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 .rh{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}
 .rh h3{font-size:clamp(26px,3vw,34px)}
 .rh small{display:block;font-size:15px;font-weight:500;color:var(--soft);letter-spacing:0;margin-top:6px}
-.arr{display:flex;gap:10px}
-.arr button{width:42px;height:42px;border-radius:50%;border:0;background:var(--alt);color:var(--ink);font-size:20px;cursor:pointer;transition:background .2s}
-.arr button:hover{background:light-dark(#e6dfd3,#2a2826)}
-.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
-.track::-webkit-scrollbar{display:none}
-.track button{flex:none;width:calc((100% - 42px)/3.3);aspect-ratio:4/5;padding:0;border:0;border-radius:22px;background:var(--alt);cursor:zoom-in;overflow:hidden;scroll-snap-align:start}
+.track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.track button{aspect-ratio:4/3;padding:0;border:0;border-radius:20px;background:var(--alt);cursor:zoom-in;overflow:hidden}
 .track img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .track button:hover img{transform:scale(1.04)}
-@media(max-width:900px){.track button{width:calc((100% - 14px)/2.2)}}
-@media(max-width:560px){.track button{width:80%;border-radius:18px}.arr{display:none}}
+.track.two{grid-template-columns:1fr 1fr}
+@media(max-width:700px){.track{grid-template-columns:1fr 1fr;gap:8px}.track button{border-radius:14px}}
 </style>
 <section class="sec" id="galeria"><div class="w">
   <div class="center"><h2>Realizacje.</h2><p>Prawdziwe meble u naszych klientów. Kliknij zdjęcie, żeby je powiększyć.</p></div>
@@ -237,7 +233,6 @@ const P=[
  ['n','naroznik-u-jasny','Narożnik w kształcie U, jasnoszary'],
  ['n','naroznik-grafitowy','Narożnik z zagłówkami, grafitowy'],
  ['n','naroznik-jasnoszary','Narożnik z leżanką, jasnoszary'],
- ['n','naroznik-szary','Narożnik w tkaninie melanżowej'],
  ['l','lozko-brazowe','Łóżko z wezgłowiem w promienie, mokka'],
  ['l','lozko-szare-promienie','Łóżko z wezgłowiem w promienie, szare'],
  ['l','lozko-kremowe','Łóżko z pionowymi przeszyciami, kremowe'],
@@ -250,7 +245,6 @@ const P=[
  ['l','lozko-szare-pasy','Łóżko z pionowymi pasami, szare'],
  ['l','lozko-jasnoszare','Łóżko z kwadratowym wezgłowiem'],
  ['l','lozko-bezowe-bok','Łóżko na metalowych nóżkach, beżowe'],
- ['l','lozko-szare-stelaz','Łóżko ze stelażem listwowym, szare'],
  ['k','lozko-krysztalki','Łóżko kontynentalne z kryształkami'],
  ['k','lozko-grafitowe','Łóżko kontynentalne, grafitowe']
 ];
@@ -258,13 +252,9 @@ const CAT=[['n','Narożniki'],['l','Łóżka'],['k','Łóżka kontynentalne']];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const d=document.getElementById('dlg'),di=document.getElementById('dimg'),dc=document.getElementById('dcap'),rows=document.getElementById('rows');
 let shown=[],cur=0;
-rows.innerHTML=CAT.map(([k,t])=>{const it=P.filter(p=>p[0]===k);return `<div class="row" id="g-${k}"><div class="rh"><h3>${t}<small>${it.length} zdjęć</small></h3><div class="arr"><button type="button" data-dir="-1" aria-label="Przewiń w lewo">‹</button><button type="button" data-dir="1" aria-label="Przewiń w prawo">›</button></div></div><div class="track">${it.map((p,i)=>`<button type="button" data-k="${k}" data-i="${i}" aria-label="Powiększ: ${esc(p[2])}"><img src="img/${p[1]}.jpg" alt="${esc(p[2])}" loading="lazy"></button>`).join('')}</div></div>`}).join('');
-const fit=()=>document.querySelectorAll('.row').forEach(r=>{const t=r.querySelector('.track');r.querySelector('.arr').style.visibility=t.scrollWidth>t.clientWidth+4?'visible':'hidden'});
-fit();addEventListener('resize',fit);addEventListener('load',fit);
+rows.innerHTML=CAT.map(([k,t])=>{const it=P.filter(p=>p[0]===k);return `<div class="row" id="g-${k}"><div class="rh"><h3>${t}<small>${it.length} zdjęć</small></h3></div><div class="track${it.length%3===2&&it.length<3?' two':''}">${it.map((p,i)=>`<button type="button" data-k="${k}" data-i="${i}" aria-label="Powiększ: ${esc(p[2])}"><img src="img/${p[1]}.jpg" alt="${esc(p[2])}" loading="lazy"></button>`).join('')}</div></div>`}).join('');
 function open(i){cur=(i+shown.length)%shown.length;const p=shown[cur];di.src=`img/${p[1]}.jpg`;di.alt=p[2];dc.textContent=p[2];if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
 rows.addEventListener('click',e=>{
-  const a=e.target.closest('[data-dir]');
-  if(a){const t=a.closest('.row').querySelector('.track');t.scrollBy({left:+a.dataset.dir*t.clientWidth*.8,behavior:'smooth'});return}
   const b=e.target.closest('.track button');if(b){shown=P.filter(p=>p[0]===b.dataset.k);open(+b.dataset.i)}
 });
 document.getElementById('prev').onclick=()=>open(cur-1);
