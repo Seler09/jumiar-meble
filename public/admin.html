@@ -108,7 +108,7 @@ const blobToB64=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=
 
 async function load(){
   data=await api('/gallery');
-  data.hero=data.hero||'';data.market=data.market||'';
+  data.hero=data.hero||'img/naroznik-bezowy-front.jpg';data.market=data.market||'img/naroznik-dwukolorowy-front.jpg';
   data.categories=(data.categories||[]).map(k=>({name:k.name||'',description:k.description||'',cover:k.cover||'',photos:k.photos||[]}));
 }
 
