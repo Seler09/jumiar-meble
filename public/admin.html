@@ -41,6 +41,11 @@ label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .slot{display:grid;gap:10px;align-content:start}
 .ph.wide{aspect-ratio:16/10}
+.changed{background:#fff8e1!important;border:2px solid #e0a43a!important}
+label.check:has(.changed){background:#fff8e1;border-radius:10px;padding:6px 8px;outline:2px solid #e0a43a}
+.chg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:#fff3cd;color:#6b4e00;font-size:14px}
+.chg .undo{min-height:36px;padding:0 14px;font-size:14px;background:#fff;color:var(--ink);border:1px solid #e0a43a;border-radius:10px;flex:none}
+.newcat{margin:0 0 4px;padding:8px 10px;border-radius:10px;background:#e8f5ec;color:#1d6b38;font-size:14px;font-weight:600}
 label.check{display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px;margin:6px 0 4px}
 label.check input{width:22px;height:22px}
 textarea{resize:vertical;line-height:1.45}
@@ -86,7 +91,7 @@ h2.sub{font-size:20px;margin:28px 0 12px}
       <label class="check"><input type="checkbox" id="mShow"> Pokazuj sekcję o giełdzie na stronie</label>
       <label for="mEyebrow">Mały napis nad tytułem</label><input type="text" id="mEyebrow" data-m="eyebrow" maxlength="40" placeholder="np. W każdą niedzielę">
       <label for="mTitle">Tytuł</label><input type="text" id="mTitle" data-m="title" maxlength="80" placeholder="np. Giełda w Jeleniej Górze.">
-      <label for="mText">Opis – gdzie stoisz, kiedy jesteś</label><textarea id="mText" data-m="text" maxlength="400" rows="4"></textarea>
+      <label for="mText">Opis – gdzie stoisz, kiedy jesteś</label><p class="hint" style="margin:-2px 0 6px;font-size:14px">Pisz zwyczajnie, jak w SMS-ie. Enter = nowa linijka.</p><textarea id="mText" data-m="text" maxlength="400" rows="4"></textarea>
     </div>
     <h2 class="sub">Kategorie</h2>
     <div id="cats"></div>
@@ -107,7 +112,30 @@ try{token=localStorage.getItem('jumiar_session')||''}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'photo';
 const msg=(t,cls='')=>{$('msg').textContent=t;$('msg').className=cls};
-const mark=()=>{dirty=true;$('save').disabled=false;msg('Masz niezapisane zmiany.')};
+let structDirty=false, orig=new WeakMap(), savedMI={};
+const short=s=>{s=String(s||'').replace(/\s+/g,' ').trim();return s?(s.length>70?s.slice(0,70)+'…':s):'(puste)'};
+// Mark every text field / checkbox that differs from what is on the site now, with the old value and an undo button.
+function refreshMarks(){
+  let n=0;
+  document.querySelectorAll('#app [data-orig]').forEach(el=>{
+    const cur=el.type==='checkbox'?(el.checked?'1':'0'):el.value, was=el.dataset.orig, changed=cur!==was;
+    el.classList.toggle('changed',changed);
+    const anchor=el.type==='checkbox'?el.closest('label'):el;
+    let tag=anchor.nextElementSibling; if(tag&&!tag.classList.contains('chg'))tag=null;
+    if(changed){n++;
+      if(!tag){tag=document.createElement('div');tag.className='chg';tag.dataset.for=el.id;anchor.after(tag)}
+      tag.innerHTML=`<span><b>Zmienione.</b> Na stronie jest teraz: ${esc(el.type==='checkbox'?(was==='1'?'pokazywana':'ukryta'):'„'+short(was)+'”')}</span><button type="button" class="undo">Cofnij</button>`;
+    } else if(tag) tag.remove();
+  });
+  return n;
+}
+function update(){
+  const n=refreshMarks();
+  dirty=structDirty||pending.size>0||n>0;
+  $('save').disabled=!dirty;
+  msg(dirty?'Masz niezapisane zmiany – są zaznaczone na żółto.':'');
+}
+const mark=()=>{structDirty=true;update()};
 
 async function api(path,opt={}){
   const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+token,...(opt.body?{'Content-Type':'application/json'}:{})}});
@@ -123,6 +151,10 @@ async function load(){
   data.marketInfo=data.marketInfo?{...MI,...data.marketInfo}:MI;
   $('mShow').checked=data.marketInfo.show!==false;for(const k of ['eyebrow','title','text'])$('m'+k[0].toUpperCase()+k.slice(1)).value=data.marketInfo[k]||'';
   data.categories=(data.categories||[]).map(k=>({name:k.name||'',description:k.description||'',cover:k.cover||'',photos:k.photos||[]}));
+  orig=new WeakMap();data.categories.forEach(k=>orig.set(k,{name:k.name,description:k.description}));
+  savedMI={...data.marketInfo};
+  $('mShow').dataset.orig=savedMI.show!==false?'1':'0';for(const k of ['eyebrow','title','text'])$('m'+k[0].toUpperCase()+k.slice(1)).dataset.orig=savedMI[k]||'';
+  structDirty=false;
 }
 
 function thumb(p){return pending.has(p)?pending.get(p).url:recent.has(p)?recent.get(p):p.replace(/^\/+/,'')}
@@ -138,8 +170,9 @@ function render(){
   <div class="card">
     <div class="top"><h2>${esc(k.name)||'Nowa kategoria'}</h2>
       <div class="order"><button class="sec" data-a="up" data-c="${ci}" aria-label="Przesuń wyżej" ${ci===0?'disabled':''}>↑</button><button class="sec" data-a="down" data-c="${ci}" aria-label="Przesuń niżej" ${ci===data.categories.length-1?'disabled':''}>↓</button></div></div>
-    <label for="n${ci}">Nazwa kategorii</label><input type="text" id="n${ci}" data-f="name" data-c="${ci}" value="${esc(k.name)}" placeholder="np. Fotele uszaki">
-    <label for="o${ci}">Krótki opis (nieobowiązkowy)</label><input type="text" id="o${ci}" data-f="description" data-c="${ci}" value="${esc(k.description)}">
+    ${orig.has(k)?'':'<p class="newcat">Nowa kategoria – pojawi się na stronie po zapisaniu.</p>'}
+    <label for="n${ci}">Nazwa kategorii</label><input type="text" id="n${ci}" data-f="name" data-c="${ci}" value="${esc(k.name)}" placeholder="np. Fotele uszaki"${orig.has(k)?` data-orig="${esc(orig.get(k).name)}"`:''}>
+    <label for="o${ci}">Krótki opis (nieobowiązkowy)</label><input type="text" id="o${ci}" data-f="description" data-c="${ci}" value="${esc(k.description)}"${orig.has(k)?` data-orig="${esc(orig.get(k).description)}"`:''}>
     <div class="grid">${k.photos.map((z,zi)=>`<div class="ph${(k.cover||k.photos[0])===z?' cover':''}"><img src="${esc(thumb(z))}" alt="" loading="lazy">
       ${(k.cover||k.photos[0])===z?`<button class="s on" data-a="cover" data-c="${ci}" data-z="${zi}" aria-label="To zdjęcie jest na kafelku" aria-pressed="true">★</button>`:`<button class="s" data-a="cover" data-c="${ci}" data-z="${zi}" aria-label="Ustaw jako zdjęcie na kafelek" aria-pressed="false">☆</button>`}
       <button class="x" data-a="del" data-c="${ci}" data-z="${zi}" aria-label="Usuń zdjęcie">✕</button>${pending.has(z)?'<span class="new">nowe</span>':''}</div>`).join('')}</div>
@@ -149,6 +182,7 @@ function render(){
       <button class="danger" data-a="rmcat" data-c="${ci}">Usuń kategorię</button>
     </div>
   </div>`).join('');
+  update();
 }
 
 function resize(file){return new Promise((res,rej)=>{
@@ -156,14 +190,16 @@ function resize(file){return new Promise((res,rej)=>{
   img.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('resize')),'image/jpeg',.8)};
   img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Nie udało się odczytać zdjęcia'))};img.src=u})}
 
-$('marketCard').addEventListener('input',e=>{const t=e.target;if(t.id==='mShow')data.marketInfo.show=t.checked;else if(t.dataset.m)data.marketInfo[t.dataset.m]=t.value;mark()});
+$('marketCard').addEventListener('input',e=>{const t=e.target;if(t.id==='mShow')data.marketInfo.show=t.checked;else if(t.dataset.m)data.marketInfo[t.dataset.m]=t.value;update()});
+$('app').addEventListener('click',e=>{const u=e.target.closest('.undo');if(!u)return;const el=$(u.closest('.chg').dataset.for);
+  if(el.type==='checkbox')el.checked=el.dataset.orig==='1';else el.value=el.dataset.orig;el.dispatchEvent(new Event('input',{bubbles:true}))});
 $('slots').addEventListener('change',async e=>{
   const t=e.target,key=t.dataset.slot;if(!key||!t.files.length)return;msg('Przygotowuję zdjęcie…');
-  try{const b=await resize(t.files[0]);const p=`media/${key}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.jpg`;pending.delete(data[key]);pending.set(p,{blob:b,url:URL.createObjectURL(b)});data[key]=p;render();mark()}
+  try{const b=await resize(t.files[0]);const p=`media/${key}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.jpg`;pending.delete(data[key]);pending.set(p,{blob:b,url:URL.createObjectURL(b)});data[key]=p;render()}
   catch(err){msg('Nie udało się wczytać zdjęcia.','bad')}
   t.value='';
 });
-$('cats').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){data.categories[+t.dataset.c][t.dataset.f]=t.value;mark();if(t.dataset.f==='name')t.closest('.card').querySelector('h2').textContent=t.value||'Nowa kategoria'}});
+$('cats').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){data.categories[+t.dataset.c][t.dataset.f]=t.value;update();if(t.dataset.f==='name')t.closest('.card').querySelector('h2').textContent=t.value||'Nowa kategoria'}});
 $('cats').addEventListener('change',async e=>{
   const t=e.target;if(t.dataset.a!=='add'||!t.files.length)return;
   const k=data.categories[+t.dataset.c];msg('Przygotowuję zdjęcia…');
@@ -183,6 +219,11 @@ $('addCat').onclick=()=>{data.categories.push({name:'',description:'',cover:'',p
 
 $('save').onclick=async()=>{
   const bad=data.categories.find(k=>!k.name.trim());if(bad){msg('Każda kategoria musi mieć nazwę.','bad');return}
+  const list=[...document.querySelectorAll('#app .changed')].map(el=>'• '+(document.querySelector(`label[for="${el.id}"]`)?.textContent||'Pokazywanie giełdy').trim()+': „'+short(el.type==='checkbox'?(el.checked?'pokazuj':'ukryj'):el.value)+'”');
+  const nNew=[...pending.keys()].filter(p=>[data.hero,data.market,...data.categories.flatMap(k=>k.photos)].includes(p)).length;
+  if(nNew)list.push('• Nowe zdjęcia: '+nNew);
+  if(structDirty)list.push('• Zmiany w kategoriach lub zdjęciach (dodane, usunięte, kolejność)');
+  if(!confirm('Zapisać te zmiany na stronie?\n\n'+list.join('\n')))return;
   $('save').disabled=true;
   try{
     const used=new Set([data.hero,data.market,...data.categories.flatMap(k=>k.photos)]);
@@ -191,7 +232,7 @@ $('save').onclick=async()=>{
     for(const [p,v] of items){msg(`Przygotowuję zdjęcia… ${++i}/${items.length}`);newPhotos.push({path:p,base64:await blobToB64(v.blob)})}
     msg('Zapisuję…');
     await api('/save',{method:'POST',body:JSON.stringify({hero:data.hero,market:data.market,marketInfo:{show:data.marketInfo.show!==false,eyebrow:(data.marketInfo.eyebrow||'').trim(),title:(data.marketInfo.title||'').trim(),text:(data.marketInfo.text||'').trim()},categories:data.categories.map(k=>({name:k.name.trim(),description:k.description.trim(),cover:k.cover,photos:k.photos})),newPhotos})});
-    for(const [p,v] of pending)recent.set(p,v.url);pending.clear();dirty=false;await load();render();
+    for(const [p,v] of pending)recent.set(p,v.url);pending.clear();await load();render();
     msg('Zapisane! Zmiany są już na stronie.','ok');
   }catch(err){msg(err.status===401?'Sesja wygasła. Wyloguj się i zaloguj ponownie.':err.status===409||err.status===422?'Ktoś zmienił galerię w międzyczasie. Odśwież stronę i spróbuj jeszcze raz.':'Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.','bad');$('save').disabled=false}
 };
