@@ -82,7 +82,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
     </div>
   </div>
   <div class="stage">
-    <img src="img/naroznik-bezowy-front.jpg" alt="Beżowy narożnik z regulowanymi zagłówkami w jasnym salonie" fetchpriority="high">
+    <img id="heroImg" src="img/naroznik-bezowy-front.jpg" alt="Beżowy narożnik z regulowanymi zagłówkami w jasnym salonie" fetchpriority="high">
     <div class="usp glass">
       <div><b>Dowóz w cenie</b><span>w całej Polsce</span></div>
       <div><b>Wnoszę i skręcam</b><span>na miejscu, u Ciebie</span></div>
@@ -171,7 +171,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 @media(max-width:700px){.market>img{height:300px}.market .card{position:relative;left:auto;top:auto;transform:none;width:auto;margin:-60px 12px 0}}
 </style>
 <section class="market" id="gielda">
-  <img src="img/naroznik-dwukolorowy-front.jpg" alt="Narożnik jasnoszary z grafitem" loading="lazy">
+  <img id="marketImg" src="img/naroznik-dwukolorowy-front.jpg" alt="Narożnik jasnoszary z grafitem" loading="lazy">
   <div class="card glass">
     <span class="eyebrow">W każdą niedzielę</span>
     <h2>Giełda w Jeleniej Górze.</h2>
@@ -221,6 +221,7 @@ const src=p=>String(p).replace(/^\/+/,'');
 const d=document.getElementById('dlg'),di=document.getElementById('dimg'),dc=document.getElementById('dcap'),rows=document.getElementById('rows');
 let K=[],shown=[],curName='',cur=0;
 fetch('data/gallery.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  for(const [id,key] of [['heroImg','hero'],['marketImg','market']]){const el=document.getElementById(id);if(j[key]&&src(j[key])!==el.getAttribute('src'))el.src=src(j[key])}
   K=(j.categories||[]).filter(k=>k&&k.name&&(k.photos||[]).length);
   rows.innerHTML=K.map((k,ki)=>`<div class="row" id="${slug(k.name)}"><div class="rh"><h3>${esc(k.name)}<small>${k.description?esc(k.description)+' · ':''}${k.photos.length} zdjęć</small></h3></div><div class="track${k.photos.length===2?' two':''}">${k.photos.map((z,i)=>`<button type="button" data-k="${ki}" data-i="${i}" aria-label="Powiększ zdjęcie: ${esc(k.name)}"><img src="${esc(src(z))}" alt="${esc(k.name)}" loading="lazy"></button>`).join('')}</div></div>`).join('');
   document.getElementById('cats').innerHTML=K.map(k=>`<a class="cat" href="#${slug(k.name)}"><img src="${esc(src(k.cover||k.photos[0]))}" alt="" loading="lazy"><b class="glass">${esc(k.name)}</b></a>`).join('');

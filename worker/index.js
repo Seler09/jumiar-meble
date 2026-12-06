@@ -68,8 +68,8 @@ async function api(path, req, env) {
   }
 
   if (path === '/api/save' && req.method === 'POST') {
-    const { categories, newPhotos = [] } = await req.json();
-    const data = sanitize(categories);
+    const { categories, hero, market, newPhotos = [] } = await req.json();
+    const data = sanitize(categories, hero, market);
     if (!data) return json({ error: 'data' }, 400);
     if (!Array.isArray(newPhotos) || newPhotos.length > 100) return json({ error: 'photo' }, 400);
     for (const n of newPhotos) {
@@ -80,7 +80,7 @@ async function api(path, req, env) {
     await env.MEDIA.put(DATA, JSON.stringify(data, null, 2) + '\n', { httpMetadata: { contentType: 'application/json' } });
 
     // Cleanup: delete media that is no longer referenced by any category.
-    const used = new Set(data.categories.flatMap(k => [...k.photos, k.cover]).map(p => p.replace(/^\/+/, '')));
+    const used = new Set([data.hero, data.market, ...data.categories.flatMap(k => [...k.photos, k.cover])].map(p => p.replace(/^\/+/, '')));
     let cursor;
     do {
       const list = await env.MEDIA.list({ prefix: 'media/', cursor });
@@ -94,8 +94,8 @@ async function api(path, req, env) {
   return json({ error: 'not found' }, 404);
 }
 
-// Accept only the expected shape: categories with name, description, cover and photos from img/ or media/.
-function sanitize(list) {
+// Accept only the expected shape: hero and market photos plus categories with name, description, cover and photos (img/ or media/).
+function sanitize(list, hero, market) {
   if (!Array.isArray(list) || list.length > 50) return null;
   const okImg = p => typeof p === 'string' && /^\/?(img|media)\/[A-Za-z0-9._-]{1,120}$/.test(p);
   const out = [];
@@ -104,7 +104,7 @@ function sanitize(list) {
     if (!name || !Array.isArray(c.photos) || c.photos.length > 300 || !c.photos.every(okImg)) return null;
     out.push({ name, description: String(c.description || '').trim().slice(0, 160), cover: c.cover && okImg(c.cover) ? c.cover : '', photos: c.photos });
   }
-  return { categories: out };
+  return { hero: okImg(hero) ? hero : '', market: okImg(market) ? market : '', categories: out };
 }
 
 async function hmac(env, msg) {
