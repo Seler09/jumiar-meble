@@ -53,7 +53,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 </style>
 <header class="hd"><div class="w">
   <a class="brand" href="#" aria-label="JUMIAR Meble – na każdy wymiar"><img class="ic" src="img/logo-ikona.svg" alt="" width="321" height="225"><img class="nm" src="img/logo-napis.svg" alt="JUMIAR Meble – na każdy wymiar" width="589" height="95"></a>
-  <nav aria-label="Menu" id="nav"><a href="#oferta">Kanapy, sofy, materace</a><a href="#gielda">Giełda</a></nav>
+  <nav aria-label="Menu" id="nav"><a href="#oferta">Kanapy, sofy, materace</a><a href="#gielda" id="navGielda">Giełda</a></nav>
   <a class="pill dark" href="tel:+48605300334">605 300 334</a>
 </div></header>
 
@@ -173,9 +173,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 <section class="market" id="gielda">
   <img id="marketImg" src="img/naroznik-dwukolorowy-front.jpg" alt="Narożnik jasnoszary z grafitem" loading="lazy">
   <div class="card glass">
-    <span class="eyebrow">W każdą niedzielę</span>
-    <h2>Giełda w Jeleniej Górze.</h2>
-    <p>Na końcu parkingu, druga uliczka w lewo. Mam ze sobą próbniki – cały przekrój tkanin i kolorów. Można dotknąć, porównać i od razu zamówić.</p>
+    <span class="eyebrow" id="mEyebrow">W każdą niedzielę</span>
+    <h2 id="mTitle">Giełda w Jeleniej Górze.</h2>
+    <p id="mText">Na końcu parkingu, druga uliczka w lewo. Mam ze sobą próbniki – cały przekrój tkanin i kolorów. Można dotknąć, porównać i od razu zamówić.</p>
     <a class="pill dark" href="tel:+48605300334">Zadzwoń: 605 300 334</a>
   </div>
 </section>
@@ -222,6 +222,9 @@ const d=document.getElementById('dlg'),di=document.getElementById('dimg'),dc=doc
 let K=[],shown=[],curName='',cur=0;
 fetch('data/gallery.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
   for(const [id,key] of [['heroImg','hero'],['marketImg','market']]){const el=document.getElementById(id);if(j[key]&&src(j[key])!==el.getAttribute('src'))el.src=src(j[key])}
+  const m=j.marketInfo;
+  if(m){if(m.show===false){document.getElementById('gielda').hidden=true;document.getElementById('navGielda').hidden=true}
+    for(const [id,key] of [['mEyebrow','eyebrow'],['mTitle','title'],['mText','text']]){const el=document.getElementById(id);el.textContent=m[key]||'';el.hidden=!m[key]}}
   K=(j.categories||[]).filter(k=>k&&k.name&&(k.photos||[]).length);
   rows.innerHTML=K.map((k,ki)=>`<div class="row" id="${slug(k.name)}"><div class="rh"><h3>${esc(k.name)}<small>${k.description?esc(k.description)+' · ':''}${k.photos.length} zdjęć</small></h3></div><div class="track${k.photos.length===2?' two':''}">${k.photos.map((z,i)=>`<button type="button" data-k="${ki}" data-i="${i}" aria-label="Powiększ zdjęcie: ${esc(k.name)}"><img src="${esc(src(z))}" alt="${esc(k.name)}" loading="lazy"></button>`).join('')}</div></div>`).join('');
   document.getElementById('cats').innerHTML=K.map(k=>`<a class="cat" href="#${slug(k.name)}"><img src="${esc(src(k.cover||k.photos[0]))}" alt="" loading="lazy"><b class="glass">${esc(k.name)}</b></a>`).join('');
