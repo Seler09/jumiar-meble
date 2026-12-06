@@ -1,10 +1,10 @@
 {
-  "kategorie": [
+  "categories": [
     {
-      "nazwa": "Narożniki",
-      "opis": "",
-      "okladka": "img/naroznik-dwukolorowy.jpg",
-      "zdjecia": [
+      "name": "Narożniki",
+      "description": "",
+      "cover": "img/naroznik-dwukolorowy.jpg",
+      "photos": [
         "img/naroznik-czarny-rozlozony.jpg",
         "img/naroznik-bezowy-gory.jpg",
         "img/naroznik-zielony.jpg",
@@ -20,10 +20,10 @@
       ]
     },
     {
-      "nazwa": "Łóżka",
-      "opis": "",
-      "okladka": "",
-      "zdjecia": [
+      "name": "Łóżka",
+      "description": "",
+      "cover": "",
+      "photos": [
         "img/lozko-brazowe.jpg",
         "img/lozko-szare-promienie.jpg",
         "img/lozko-kremowe.jpg",
@@ -39,10 +39,10 @@
       ]
     },
     {
-      "nazwa": "Łóżka kontynentalne",
-      "opis": "",
-      "okladka": "",
-      "zdjecia": [
+      "name": "Łóżka kontynentalne",
+      "description": "",
+      "cover": "",
+      "photos": [
         "img/lozko-krysztalki.jpg",
         "img/lozko-grafitowe.jpg"
       ]

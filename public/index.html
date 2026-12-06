@@ -13,11 +13,11 @@
 {"@context":"https://schema.org","@type":"FurnitureStore","name":"JUMIAR Meble","legalName":"JUMIAR Artur Cieplik","telephone":"+48605300334","address":{"@type":"PostalAddress","streetAddress":"os. Osiedle Zalesie 5B lok. 2","postalCode":"63-507","addressLocality":"Kobyla Góra","addressCountry":"PL"},"taxID":"5140357880","sameAs":["https://www.facebook.com/jumiar.meble"],"areaServed":"PL"}
 </script>
 <style>
-/* VOICE: spokojnie i premium, jak strona produktu Apple – mało słów, duże zdjęcia
-   IDEA: matowe szkło nad prawdziwymi wnętrzami – panele z rozmyciem leżą na zdjęciach mebli
-   PICTURE: zdjęcia na całą szerokość, na nich szklane karty z tekstem
-   COLOUR and TYPE: biel #fbfaf7, beż #f2ede5, grafit #1d1d1f, szary #6e6e73; Inter / systemowy SF
-   LAYOUT: wyśrodkowane nagłówki, dużo powietrza, zaokrąglenia 22px, przyciski-pastylki */
+/* VOICE: calm and premium, like an Apple product page – few words, big photos
+   IDEA: frosted glass over real interiors – blurred panels sit on furniture photos
+   PICTURE: full-width photos with glass text cards on top
+   COLOUR and TYPE: white #fbfaf7, beige #f2ede5, graphite #1d1d1f, grey #6e6e73; Inter / system SF
+   LAYOUT: centred headings, lots of whitespace, 22px radii, pill buttons */
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f0f10);--alt:light-dark(#f2ede5,#1a1918);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#a1a1a6);--line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--glass:light-dark(rgba(251,250,247,.62),rgba(28,28,30,.55));--gline:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.14))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -220,15 +220,15 @@ const slug=s=>'g-'+String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const src=p=>String(p).replace(/^\/+/,'');
 const d=document.getElementById('dlg'),di=document.getElementById('dimg'),dc=document.getElementById('dcap'),rows=document.getElementById('rows');
 let K=[],shown=[],curName='',cur=0;
-fetch('dane/galeria.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
-  K=(j.kategorie||[]).filter(k=>k&&k.nazwa&&(k.zdjecia||[]).length);
-  rows.innerHTML=K.map((k,ki)=>`<div class="row" id="${slug(k.nazwa)}"><div class="rh"><h3>${esc(k.nazwa)}<small>${k.opis?esc(k.opis)+' · ':''}${k.zdjecia.length} zdjęć</small></h3></div><div class="track${k.zdjecia.length===2?' two':''}">${k.zdjecia.map((z,i)=>`<button type="button" data-k="${ki}" data-i="${i}" aria-label="Powiększ zdjęcie: ${esc(k.nazwa)}"><img src="${esc(src(z))}" alt="${esc(k.nazwa)}" loading="lazy"></button>`).join('')}</div></div>`).join('');
-  document.getElementById('cats').innerHTML=K.map(k=>`<a class="cat" href="#${slug(k.nazwa)}"><img src="${esc(src(k.okladka||k.zdjecia[0]))}" alt="" loading="lazy"><b class="glass">${esc(k.nazwa)}</b></a>`).join('');
-  document.getElementById('nav').insertAdjacentHTML('afterbegin',K.map(k=>`<a href="#${slug(k.nazwa)}">${esc(k.nazwa)}</a>`).join(''));
+fetch('data/gallery.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{
+  K=(j.categories||[]).filter(k=>k&&k.name&&(k.photos||[]).length);
+  rows.innerHTML=K.map((k,ki)=>`<div class="row" id="${slug(k.name)}"><div class="rh"><h3>${esc(k.name)}<small>${k.description?esc(k.description)+' · ':''}${k.photos.length} zdjęć</small></h3></div><div class="track${k.photos.length===2?' two':''}">${k.photos.map((z,i)=>`<button type="button" data-k="${ki}" data-i="${i}" aria-label="Powiększ zdjęcie: ${esc(k.name)}"><img src="${esc(src(z))}" alt="${esc(k.name)}" loading="lazy"></button>`).join('')}</div></div>`).join('');
+  document.getElementById('cats').innerHTML=K.map(k=>`<a class="cat" href="#${slug(k.name)}"><img src="${esc(src(k.cover||k.photos[0]))}" alt="" loading="lazy"><b class="glass">${esc(k.name)}</b></a>`).join('');
+  document.getElementById('nav').insertAdjacentHTML('afterbegin',K.map(k=>`<a href="#${slug(k.name)}">${esc(k.name)}</a>`).join(''));
 }).catch(()=>{rows.innerHTML='<p style="text-align:center;color:var(--soft)">Zdjęcia chwilowo niedostępne.</p>'});
 function open(i){cur=(i+shown.length)%shown.length;di.src=src(shown[cur]);di.alt=curName;dc.textContent=curName;if(!d.open){try{d.showModal()}catch(e){d.setAttribute('open','')}}}
 rows.addEventListener('click',e=>{
-  const b=e.target.closest('.track button');if(b){const k=K[+b.dataset.k];shown=k.zdjecia;curName=k.nazwa;open(+b.dataset.i)}
+  const b=e.target.closest('.track button');if(b){const k=K[+b.dataset.k];shown=k.photos;curName=k.name;open(+b.dataset.i)}
 });
 document.getElementById('prev').onclick=()=>open(cur-1);
 document.getElementById('next').onclick=()=>open(cur+1);
