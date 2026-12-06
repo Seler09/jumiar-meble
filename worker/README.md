@@ -1,14 +1,14 @@
-# JUMIAR – hosting na Cloudflare
+# JUMIAR – Cloudflare hosting
 
-Cała strona działa jako jeden Cloudflare Worker:
-- `public/` – pliki strony (strona główna, panel `admin`, zdjęcia startowe),
-- R2 `jumiar-media` – zdjęcia wgrane przez Artura i aktualna lista kategorii,
-- `worker/index.js` – logowanie i zapisywanie zmian z panelu.
+The whole site runs as a single Cloudflare Worker:
+- `public/` – static files (home page, `admin` panel, initial photos, `data/gallery.json` seed),
+- R2 bucket `jumiar-media` – photos uploaded from the admin panel and the live `data/gallery.json`,
+- `worker/index.js` – login and saving changes from the panel.
 
-## Sekrety (Workers → jumiar → Settings → Variables and Secrets)
-- `ADMIN_USER` – login Artura
-- `ADMIN_PASSWORD` – hasło Artura
-- `SESSION_SECRET` – długi losowy ciąg (zmiana wyloguje wszystkie urządzenia)
+## Secrets (Workers → jumiar → Settings → Variables and Secrets)
+- `ADMIN_USER` – admin username
+- `ADMIN_PASSWORD` – admin password
+- `SESSION_SECRET` – long random string (changing it logs out every device)
 
-## Zmiana hasła
-Zmień `ADMIN_PASSWORD`.
+## Changing the password
+Update `ADMIN_PASSWORD`.
