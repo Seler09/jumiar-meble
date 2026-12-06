@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel – JUMIAR Meble</title>
+<link rel="icon" href="img/logo-ikona.svg" type="image/svg+xml">
+<style>
+/* Simple gallery admin panel. Saves changes via the Worker API (/api/save → R2). */
+:root{--bg:#f5f3ef;--card:#fff;--ink:#1d1d1f;--soft:#6e6e73;--line:#e3ded5;--ok:#1f7a4d;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:900px;margin:0 auto;padding:0 16px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+header img{height:40px}@media(max-width:480px){header img{height:28px}}
+header a{color:var(--soft);font-size:15px}
+h1{font-size:28px;margin:28px 0 6px}
+h2{font-size:22px;margin:0}
+p.hint{color:var(--soft);margin:0 0 20px;font-size:16px}
+button,.btn{font:inherit;font-size:17px;font-weight:600;min-height:52px;padding:0 22px;border-radius:14px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.main{background:var(--ink);color:#fff}
+.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.danger{background:#fff;color:var(--bad);border:1px solid #efc9c5}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=password]{width:100%;font:inherit;font-size:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin:0 0 18px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.order{display:flex;gap:6px}
+.order button{min-height:44px;min-width:44px;padding:0;font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:14px 0}
+.ph{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eee}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .x,.ph .s{position:absolute;top:6px;min-height:36px;min-width:36px;padding:0;border-radius:50%;font-size:18px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.ph .x{right:6px;color:var(--bad)}
+.ph .s{left:6px;color:#8a8a8e}
+.ph .s.on{background:#e0a43a;color:#fff;font-size:20px}
+.ph.cover{outline:4px solid #e0a43a;outline-offset:-4px}
+.ph .new{position:absolute;left:6px;bottom:6px;background:var(--ok);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.empty{color:var(--soft);font-size:15px;margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.bar{position:sticky;bottom:0;background:rgba(245,243,239,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:20px}
+.bar .w{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#msg{font-size:16px}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+.legend{font-size:14px;color:var(--soft)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="w"><img src="img/logo-napis.svg" alt="JUMIAR Meble"><a href="./">← Wróć na stronę</a></div></header>
+
+<main class="w">
+  <section id="login" class="hide">
+    <h1>Panel zdjęć</h1>
+    <p class="hint">Zaloguj się. Telefon zapamięta logowanie na 2 miesiące.</p>
+    <div class="card">
+      <label for="usr">Login</label>
+      <input id="usr" type="text" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="tok">Hasło</label>
+      <input id="tok" type="password" autocomplete="current-password">
+      <div style="margin-top:16px"><button class="main" id="go">Zaloguj</button></div>
+      <p id="lmsg" class="hint" style="margin:12px 0 0"></p>
+    </div>
+  </section>
+
+  <section id="app" class="hide">
+    <h1>Galeria zdjęć</h1>
+    <p class="hint">Dodawaj kategorie i zdjęcia. Na koniec kliknij <b>Zapisz zmiany</b> – zmiany od razu pojawią się na stronie.<br><span class="legend">☆ – kliknij, żeby ustawić zdjęcie na kafelek (★ = wybrane) &nbsp;·&nbsp; ✕ – usuń zdjęcie</span></p>
+    <div id="cats"></div>
+    <button class="sec" id="addCat" style="width:100%">+ Dodaj kategorię</button>
+    <p style="margin:26px 0 0"><button class="sec" id="logout" style="min-height:40px;font-size:14px;padding:0 14px">Wyloguj z tego urządzenia</button></p>
+  </section>
+</main>
+
+<div class="bar hide" id="bar"><div class="w"><span id="msg"></span><button class="main" id="save" disabled>Zapisz zmiany</button></div></div>
+
+<script>
+{
+const API='/api';
+const $=id=>document.getElementById(id);
+let token='', data={categories:[]}, dirty=false, pending=new Map(), recent=new Map(); // pending: tmp path -> {blob,url}
+try{token=localStorage.getItem('jumiar_session')||''}catch(e){}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'photo';
+const msg=(t,cls='')=>{$('msg').textContent=t;$('msg').className=cls};
+const mark=()=>{dirty=true;$('save').disabled=false;msg('Masz niezapisane zmiany.')};
+
+async function api(path,opt={}){
+  const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+token,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){const e=new Error('panel '+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+const blobToB64=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]);f.onerror=rej;f.readAsDataURL(blob)});
+
+async function load(){
+  data=await api('/gallery');
+  data.categories=(data.categories||[]).map(k=>({name:k.name||'',description:k.description||'',cover:k.cover||'',photos:k.photos||[]}));
+}
+
+function thumb(p){return pending.has(p)?pending.get(p).url:recent.has(p)?recent.get(p):p.replace(/^\/+/,'')}
+function render(){
+  $('cats').innerHTML=data.categories.map((k,ci)=>`
+  <div class="card">
+    <div class="top"><h2>${esc(k.name)||'Nowa kategoria'}</h2>
+      <div class="order"><button class="sec" data-a="up" data-c="${ci}" aria-label="Przesuń wyżej" ${ci===0?'disabled':''}>↑</button><button class="sec" data-a="down" data-c="${ci}" aria-label="Przesuń niżej" ${ci===data.categories.length-1?'disabled':''}>↓</button></div></div>
+    <label for="n${ci}">Nazwa kategorii</label><input type="text" id="n${ci}" data-f="name" data-c="${ci}" value="${esc(k.name)}" placeholder="np. Fotele uszaki">
+    <label for="o${ci}">Krótki opis (nieobowiązkowy)</label><input type="text" id="o${ci}" data-f="description" data-c="${ci}" value="${esc(k.description)}">
+    <div class="grid">${k.photos.map((z,zi)=>`<div class="ph${(k.cover||k.photos[0])===z?' cover':''}"><img src="${esc(thumb(z))}" alt="" loading="lazy">
+      ${(k.cover||k.photos[0])===z?`<button class="s on" data-a="cover" data-c="${ci}" data-z="${zi}" aria-label="To zdjęcie jest na kafelku" aria-pressed="true">★</button>`:`<button class="s" data-a="cover" data-c="${ci}" data-z="${zi}" aria-label="Ustaw jako zdjęcie na kafelek" aria-pressed="false">☆</button>`}
+      <button class="x" data-a="del" data-c="${ci}" data-z="${zi}" aria-label="Usuń zdjęcie">✕</button>${pending.has(z)?'<span class="new">nowe</span>':''}</div>`).join('')}</div>
+    ${k.photos.length?'':'<p class="empty">Brak zdjęć. Kategoria bez zdjęć nie pokaże się na stronie.</p>'}
+    <div class="row">
+      <label class="btn main" style="margin:0">+ Dodaj zdjęcia<input type="file" accept="image/*" multiple hidden data-a="add" data-c="${ci}"></label>
+      <button class="danger" data-a="rmcat" data-c="${ci}">Usuń kategorię</button>
+    </div>
+  </div>`).join('');
+}
+
+function resize(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('resize')),'image/jpeg',.8)};
+  img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Nie udało się odczytać zdjęcia'))};img.src=u})}
+
+$('cats').addEventListener('input',e=>{const t=e.target;if(t.dataset.f){data.categories[+t.dataset.c][t.dataset.f]=t.value;mark();if(t.dataset.f==='name')t.closest('.card').querySelector('h2').textContent=t.value||'Nowa kategoria'}});
+$('cats').addEventListener('change',async e=>{
+  const t=e.target;if(t.dataset.a!=='add'||!t.files.length)return;
+  const k=data.categories[+t.dataset.c];msg('Przygotowuję zdjęcia…');
+  for(const f of t.files){try{const b=await resize(f);const p=`media/${slug(k.name||'category')}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.jpg`;pending.set(p,{blob:b,url:URL.createObjectURL(b)});k.photos.push(p)}catch(err){msg('Jedno ze zdjęć nie dało się wczytać.','bad')}}
+  t.value='';render();mark();
+});
+$('cats').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const ci=+b.dataset.c,k=data.categories[ci],zi=+b.dataset.z;
+  if(b.dataset.a==='del'){const p=k.photos[zi];if(!confirm('Usunąć to zdjęcie ze strony?'))return;k.photos.splice(zi,1);if(k.cover===p)k.cover='';pending.delete(p)}
+  if(b.dataset.a==='cover'){k.cover=k.photos[zi]}
+  if(b.dataset.a==='rmcat'){if(!confirm(`Usunąć całą kategorię „${k.name||'bez nazwy'}” razem ze zdjęciami ze strony?`))return;data.categories.splice(ci,1)}
+  if(b.dataset.a==='up'&&ci>0)[data.categories[ci-1],data.categories[ci]]=[data.categories[ci],data.categories[ci-1]];
+  if(b.dataset.a==='down'&&ci<data.categories.length-1)[data.categories[ci+1],data.categories[ci]]=[data.categories[ci],data.categories[ci+1]];
+  render();mark();
+});
+$('addCat').onclick=()=>{data.categories.push({name:'',description:'',cover:'',photos:[]});render();mark();const i=$('n'+(data.categories.length-1));i.scrollIntoView({behavior:'smooth',block:'center'});i.focus()};
+
+$('save').onclick=async()=>{
+  const bad=data.categories.find(k=>!k.name.trim());if(bad){msg('Każda kategoria musi mieć nazwę.','bad');return}
+  $('save').disabled=true;
+  try{
+    const used=new Set(data.categories.flatMap(k=>k.photos));
+    const items=[...pending].filter(([p])=>used.has(p));
+    const newPhotos=[];let i=0;
+    for(const [p,v] of items){msg(`Przygotowuję zdjęcia… ${++i}/${items.length}`);newPhotos.push({path:p,base64:await blobToB64(v.blob)})}
+    msg('Zapisuję…');
+    await api('/save',{method:'POST',body:JSON.stringify({categories:data.categories.map(k=>({name:k.name.trim(),description:k.description.trim(),cover:k.cover,photos:k.photos})),newPhotos})});
+    for(const [p,v] of pending)recent.set(p,v.url);pending.clear();dirty=false;await load();render();
+    msg('Zapisane! Zmiany są już na stronie.','ok');
+  }catch(err){msg(err.status===401?'Sesja wygasła. Wyloguj się i zaloguj ponownie.':err.status===409||err.status===422?'Ktoś zmienił galerię w międzyczasie. Odśwież stronę i spróbuj jeszcze raz.':'Nie udało się zapisać. Sprawdź internet i spróbuj ponownie.','bad');$('save').disabled=false}
+};
+
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+$('logout').onclick=()=>{if(dirty&&!confirm('Masz niezapisane zmiany. Wylogować mimo to?'))return;try{localStorage.removeItem('jumiar_session')}catch(e){}location.reload()};
+
+async function start(){
+  try{await load();$('login').classList.add('hide');$('app').classList.remove('hide');$('bar').classList.remove('hide');render();msg('')}
+  catch(err){$('app').classList.add('hide');$('bar').classList.add('hide');$('login').classList.remove('hide');try{localStorage.removeItem('jumiar_session')}catch(e){};token='';$('lmsg').textContent=err.status===401?'Sesja wygasła – zaloguj się ponownie.':'Nie udało się połączyć. Sprawdź internet.'}
+}
+$('go').onclick=async()=>{
+  const user=$('usr').value.trim(),pass=$('tok').value;if(!user||!pass){$('lmsg').textContent='Wpisz login i hasło.';return}
+  $('go').disabled=true;$('lmsg').textContent='Loguję…';
+  try{const r=await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,pass})});
+    if(r.status===401){$('lmsg').textContent='Zły login lub hasło.';return}
+    if(!r.ok)throw new Error();
+    token=(await r.json()).session;try{localStorage.setItem('jumiar_session',token)}catch(e){}$('tok').value='';start();
+  }catch(e){$('lmsg').textContent='Nie udało się połączyć. Sprawdź internet.'}finally{$('go').disabled=false}
+};
+$('tok').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+if(token)start();else $('login').classList.remove('hide');
+}
+</script>
+</body>
+</html>
