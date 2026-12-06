@@ -68,8 +68,8 @@ async function api(path, req, env) {
   }
 
   if (path === '/api/save' && req.method === 'POST') {
-    const { categories, hero, market, newPhotos = [] } = await req.json();
-    const data = sanitize(categories, hero, market);
+    const { categories, hero, market, marketInfo, newPhotos = [] } = await req.json();
+    const data = sanitize(categories, hero, market, marketInfo);
     if (!data) return json({ error: 'data' }, 400);
     if (!Array.isArray(newPhotos) || newPhotos.length > 100) return json({ error: 'photo' }, 400);
     for (const n of newPhotos) {
@@ -95,7 +95,7 @@ async function api(path, req, env) {
 }
 
 // Accept only the expected shape: hero and market photos plus categories with name, description, cover and photos (img/ or media/).
-function sanitize(list, hero, market) {
+function sanitize(list, hero, market, info) {
   if (!Array.isArray(list) || list.length > 50) return null;
   const okImg = p => typeof p === 'string' && /^\/?(img|media)\/[A-Za-z0-9._-]{1,120}$/.test(p);
   const out = [];
@@ -104,7 +104,9 @@ function sanitize(list, hero, market) {
     if (!name || !Array.isArray(c.photos) || c.photos.length > 300 || !c.photos.every(okImg)) return null;
     out.push({ name, description: String(c.description || '').trim().slice(0, 160), cover: c.cover && okImg(c.cover) ? c.cover : '', photos: c.photos });
   }
-  return { hero: okImg(hero) ? hero : '', market: okImg(market) ? market : '', categories: out };
+  const txt = (v, n) => String(v ?? '').trim().slice(0, n);
+  const marketInfo = { show: info?.show !== false, eyebrow: txt(info?.eyebrow, 40), title: txt(info?.title, 80), text: txt(info?.text, 400) };
+  return { hero: okImg(hero) ? hero : '', market: okImg(market) ? market : '', marketInfo, categories: out };
 }
 
 async function hmac(env, msg) {

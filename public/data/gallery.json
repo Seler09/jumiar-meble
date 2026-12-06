@@ -1,6 +1,12 @@
 {
   "hero": "img/naroznik-bezowy-front.jpg",
   "market": "img/naroznik-dwukolorowy-front.jpg",
+  "marketInfo": {
+    "show": true,
+    "eyebrow": "W każdą niedzielę",
+    "title": "Giełda w Jeleniej Górze.",
+    "text": "Na końcu parkingu, druga uliczka w lewo. Mam ze sobą próbniki – cały przekrój tkanin i kolorów. Można dotknąć, porównać i od razu zamówić."
+  },
   "categories": [
     {
       "name": "Narożniki",
